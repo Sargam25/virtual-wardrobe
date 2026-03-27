@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Style Planner{% endblock %}
+{% block content %}
+<div class="space-y-12">
+    <div>
+        <h1 class="text-4xl font-bold">Planned <span class="text-indigo-600">Looks</span></h1>
+        <p class="text-slate-500 mt-2">Your upcoming style schedule, saved locally.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div class="lg:col-span-3 glass p-8 rounded-[2.5rem] border border-white/20">
+            <div class="grid grid-cols-7 gap-4 text-center mb-6">
+                {% for day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ day }}</div>
+                {% endfor %}
+            </div>
+            <div id="plannerGrid" class="grid grid-cols-7 gap-4 aspect-[2/1]">
+                <!-- Calendar slots -->
+                {% for i in range(1, 15) %}
+                {% set day_num = i + 12 %}
+                <div onclick="assignManual({{ day_num }})" ondragover="allowDrop(event)" ondrop="dropToDate(event, {{ day_num }})" class="aspect-square glass rounded-2xl flex flex-col items-center justify-center border-dashed border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-colors group relative cursor-pointer">
+                    <span class="absolute top-2 left-3 text-[10px] font-bold text-slate-300">{{ day_num }}</span>
+                    <i class="fas fa-plus text-slate-100 group-hover:text-indigo-200 transition-colors"></i>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <h3 class="text-xl font-bold px-2">Recent Rituals</h3>
+            <div id="plannerList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 no-scrollbar">
+                <!-- Looks will be rendered here via JS -->
+            </div>
+            
+            <div id="emptyPlanner" class="hidden py-12 text-center glass rounded-3xl">
+                <i class="far fa-calendar-alt text-4xl text-slate-100 mb-4 block"></i>
+                <p class="text-slate-400 text-sm">No scheduled looks.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function allowDrop(ev) {
+    ev.preventDefault();
+}
+
+function dropToDate(ev, day) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData("text");
+    const dateStr = `2026-03-${day.toString().padStart(2, '0')}`;
+    
+    // Create new entry for this date
+    fetch('/planner/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: data, date: dateStr })
+    }).then(res => res.json()).then(resData => {
+        if (resData.status === 'success') {
+            location.reload();
+        }
+    });
+}
+
+function assignManual(day) {
+    const name = "Manual Entry";
+    const dateStr = `2026-03-${day.toString().padStart(2, '0')}`;
+    fetch('/planner/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, date: dateStr })
+    }).then(res => res.json()).then(resData => {
+        if (resData.status === 'success') {
+            location.reload();
+        }
+    });
+}
+
+function renderPlanner() {
+    const planned = {{ planned_looks|tojson }};
+    const container = document.getElementById('plannerList');
+    const empty = document.getElementById('emptyPlanner');
+    
+    if (planned.length === 0) {
+        empty.classList.remove('hidden');
+        container.innerHTML = '';
+        return;
+    }
+    
+    empty.classList.add('hidden');
+    container.innerHTML = planned.map(look => `
+        <div draggable="true" ondragstart="drag(event, '${look.name}')" class="flex flex-col p-6 bg-white dark:bg-slate-800/80 rounded-[2rem] border border-slate-100 dark:border-slate-700 hover:shadow-xl transition-all cursor-move group">
+            <div class="flex items-center justify-between mb-4">
+                <div class="px-3 py-1 rounded-xl premium-gradient flex items-center justify-center text-white font-bold text-xs">
+                    ${look.date}
+                </div>
+                <button onclick="removeLook(${look.id})" class="text-slate-200 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <h4 class="font-bold text-sm mb-4">${look.name}</h4>
+            <div class="flex gap-2">
+                <button onclick="wearNow('${look.name}')" class="flex-1 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-600 hover:text-white transition-all">Wear Now</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function drag(ev, name) {
+    ev.dataTransfer.setData("text", name);
+}
+
+function wearNow(name) {
+    alert(`Live: Wearing "${name}"!`);
+}
+
+function removeLook(id) {
+    fetch(`/planner/delete/${id}`, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            }
+        });
+}
+
+document.addEventListener('DOMContentLoaded', renderPlanner);
+</script>
+{% endblock %}

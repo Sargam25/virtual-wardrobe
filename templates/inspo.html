@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Style Inspiration{% endblock %}
+{% block content %}
+<div class="space-y-12">
+    <div class="max-w-3xl">
+        <h1 class="text-5xl font-bold mb-4 italic">Boutique <span class="premium-gradient bg-clip-text text-transparent italic">Gallery</span></h1>
+        <p class="text-xl text-slate-500 leading-relaxed">Curated by the global fashion community. Browse high-profile looks to inspire your next creation.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+        {% for look in outfits %}
+        <div onclick="openInspoModal('{{ look.name }}', '{{ look.image }}', '{{ look.desc }}')" class="group relative overflow-hidden rounded-[3rem] shadow-2xl h-[500px] cursor-pointer border border-white/10">
+            <img src="{{ look.image }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent pt-32 p-10 flex flex-col justify-end">
+                <h3 class="text-2xl font-bold text-white mb-2">{{ look.name }}</h3>
+                <p class="text-slate-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">{{ look.desc }}</p>
+                <div class="flex gap-4 mt-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                    <button class="bg-white text-slate-900 px-6 py-3 rounded-2xl font-bold hover:bg-slate-100 transition-colors">Select Look</button>
+                    <button class="bg-white/20 backdrop-blur-md text-white p-3 rounded-2xl hover:bg-white/40"><i class="fas fa-thumbtack"></i></button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Inspo Modal -->
+<div id="inspoModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6">
+    <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-md" onclick="this.parentElement.classList.add('hidden')"></div>
+    <div class="relative glass bg-white dark:bg-slate-900 rounded-[3rem] w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col md:flex-row shadow-2xl border border-white/20">
+        <!-- Close Button -->
+        <button onclick="document.getElementById('inspoModal').classList.add('hidden')" class="absolute top-6 right-6 z-10 w-10 h-10 bg-black/20 hover:bg-black/40 text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-colors">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <!-- Left: Selected Look -->
+        <div class="w-full md:w-1/2 p-8 bg-slate-100/50 dark:bg-slate-800/50 flex flex-col justify-center">
+            <img id="inspoModalImage" src="" class="w-full aspect-[3/4] object-cover rounded-[2rem] shadow-lg mb-6">
+            <h2 id="inspoModalTitle" class="text-3xl font-bold mb-2"></h2>
+            <p id="inspoModalDesc" class="text-slate-500"></p>
+            <button class="mt-6 premium-gradient px-8 py-4 rounded-2xl text-white font-bold inline-block self-start shadow-xl hover:scale-105 transition-transform" onclick="pinInspiration(document.getElementById('inspoModalTitle').innerText)">
+                <i class="fas fa-magic mr-2"></i> Save to Rituals
+            </button>
+        </div>
+
+        <!-- Right: Similar Suggestions -->
+        <div class="w-full md:w-1/2 p-8 overflow-y-auto no-scrollbar">
+            <h3 class="text-2xl font-bold mb-6 italic text-indigo-600 dark:text-indigo-400">Similar Suggestions</h3>
+            
+            <div class="space-y-6">
+                <!-- Dummy Similar Items -->
+                <div class="flex gap-4 items-center bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <img src="https://images.unsplash.com/photo-1571513722275-4b41940f54b8?w=200" class="w-24 h-24 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h4 class="font-bold">Midnight Blazer</h4>
+                        <p class="text-xs text-slate-400 mt-1 mb-2">High Fashion • Top</p>
+                        <button class="text-xs font-bold text-indigo-500 hover:text-indigo-600 uppercase tracking-wider">Add to Closet</button>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 items-center bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <img src="https://images.unsplash.com/photo-1542272604-bebadc200d46?w=200" class="w-24 h-24 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h4 class="font-bold">Tailored Trousers</h4>
+                        <p class="text-xs text-slate-400 mt-1 mb-2">Minimalist • Bottom</p>
+                        <button class="text-xs font-bold text-indigo-500 hover:text-indigo-600 uppercase tracking-wider">Add to Closet</button>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 items-center bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=200" class="w-24 h-24 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h4 class="font-bold">Sleek Heels</h4>
+                        <p class="text-xs text-slate-400 mt-1 mb-2">Professional • Shoes</p>
+                        <button class="text-xs font-bold text-indigo-500 hover:text-indigo-600 uppercase tracking-wider">Add to Closet</button>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 items-center bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700">
+                    <img src="https://images.unsplash.com/photo-1588602657748-0387b375b4bc?w=200" class="w-24 h-24 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h4 class="font-bold">Structured Handbag</h4>
+                        <p class="text-xs text-slate-400 mt-1 mb-2">Accessories</p>
+                        <button class="text-xs font-bold text-indigo-500 hover:text-indigo-600 uppercase tracking-wider">Add to Closet</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openInspoModal(name, image, desc) {
+    document.getElementById('inspoModal').classList.remove('hidden');
+    document.getElementById('inspoModalTitle').innerText = name;
+    document.getElementById('inspoModalImage').src = image;
+    document.getElementById('inspoModalDesc').innerText = desc;
+}
+
+function pinInspiration(name) {
+    const dateStr = new Date().toISOString().split('T')[0];
+    fetch('/planner/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, date: dateStr })
+    }).then(res => res.json()).then(data => {
+        alert(`"${name}" pinned to your inspiration board.`);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}My Closet{% endblock %}
+{% block content %}
+<div class="space-y-12">
+    <div class="flex justify-between items-center">
+        <h1 class="text-4xl font-bold">My <span class="text-indigo-600">Closet</span></h1>
+        <button onclick="document.getElementById('uploadModal').classList.remove('hidden')" class="premium-gradient text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 shadow-lg">
+            <i class="fas fa-plus"></i> Add Item
+        </button>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="flex gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 overflow-x-auto no-scrollbar">
+        <button onclick="filterCategory('All', this)" class="category-btn px-6 py-2 rounded-xl font-bold bg-indigo-600 text-white">All</button>
+        <button onclick="filterCategory('Tops', this)" class="category-btn px-6 py-2 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors dark:text-slate-400">Tops</button>
+        <button onclick="filterCategory('Bottoms', this)" class="category-btn px-6 py-2 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors dark:text-slate-400">Bottoms</button>
+        <button onclick="filterCategory('Shoes', this)" class="category-btn px-6 py-2 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors dark:text-slate-400">Shoes</button>
+        <button onclick="filterCategory('Accessories', this)" class="category-btn px-6 py-2 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors dark:text-slate-400">Accessories</button>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8" id="itemGrid">
+        {% for item in items %}
+        <div class="item-card glass p-4 rounded-3xl group cursor-pointer hover:shadow-2xl transition-all h-full flex flex-col" data-category="{{ item.category }}" data-id="{{ item.id }}">
+            <div class="aspect-[3/4] bg-slate-100 dark:bg-slate-800 rounded-2xl mb-4 overflow-hidden relative">
+                <img src="{{ item.image_url }}" class="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform">
+                <div class="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="deleteItem({{ item.id }}, this)" class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 text-red-500 shadow-lg flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <button onclick="showOptions({{ item.id }})" class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 text-indigo-500 shadow-lg flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="font-bold text-sm">{{ item.category }}</p>
+                    <p class="text-xs text-slate-400 mt-1 cursor-pointer hover:text-indigo-500" data-id="{{ item.id }}" onclick="editProperty(this.dataset.id, 'color')">{{ item.color }}</p>
+                </div>
+                <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+                    {{ item.style }}
+                </div>
+            </div>
+            {% if item.last_worn %}
+            <p class="text-[10px] text-indigo-400 mt-2 italic">Last worn: {{ item.last_worn }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div id="noItems" class="{% if items %}hidden{% endif %} col-span-full py-24 text-center glass rounded-[3rem] border-dashed border-2">
+            <i class="fas fa-tshirt text-6xl text-slate-200 mb-4 block"></i>
+            <p class="text-slate-400">No items found in this ritual.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="uploadModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onclick="this.parentElement.classList.add('hidden')"></div>
+    <div class="relative glass bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] w-full max-w-lg shadow-2xl border border-white/20">
+        <h2 class="text-2xl font-bold mb-6 text-center premium-gradient bg-clip-text text-transparent">Curate Your Style</h2>
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            <div class="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center group hover:border-indigo-400 transition-colors" id="dropZone">
+                <input type="file" name="photo" id="fileInput" class="hidden" accept="image/*" required onchange="previewImage(this)">
+                <label for="fileInput" class="cursor-pointer">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-cloud-upload-alt text-2xl text-indigo-500"></i>
+                    </div>
+                    <span class="text-slate-500 font-bold">Select Style Photo</span>
+                    <p class="text-xs text-slate-400 mt-2 italic">AI Background Removal Active</p>
+                </label>
+                <img id="preview" class="hidden mt-4 h-48 mx-auto rounded-2xl shadow-lg border-4 border-white dark:border-slate-800">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold mb-2 ml-1">Category</label>
+                    <select name="category" class="w-full px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option>Tops</option>
+                        <option>Bottoms</option>
+                        <option>Shoes</option>
+                        <option>Accessories</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2 ml-1">Vibe</label>
+                    <select name="style" class="w-full px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option>Casual</option>
+                        <option>Minimalist</option>
+                        <option>High Fashion</option>
+                        <option>Professional</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="w-full premium-gradient text-white font-bold py-5 rounded-2xl shadow-xl hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                <i class="fas fa-magic"></i> Process Look
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function filterCategory(cat, btn) {
+    document.querySelectorAll('.category-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('hover:bg-slate-200', 'dark:hover:bg-slate-800', 'dark:text-slate-400');
+    });
+    btn.classList.add('bg-indigo-600', 'text-white');
+    btn.classList.remove('hover:bg-slate-200', 'dark:hover:bg-slate-800', 'dark:text-slate-400');
+
+    const cards = document.querySelectorAll('.item-card');
+    let visibleCount = 0;
+    
+    cards.forEach(card => {
+        if (cat === 'All' || card.dataset.category === cat) {
+            card.style.display = 'flex';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    document.getElementById('noItems').classList.toggle('hidden', visibleCount > 0);
+}
+
+function deleteItem(id, btn) {
+    fetch(`/delete_item/${id}`, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const card = btn.closest('.item-card');
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    card.remove();
+                    if (document.querySelectorAll('.item-card').length === 0) {
+                        document.getElementById('noItems').classList.remove('hidden');
+                    }
+                }, 300);
+            }
+        });
+}
+
+function editProperty(id, prop) {
+    const newVal = prompt(`Enter new ${prop}:`);
+    if (newVal) {
+        // In a real app, send to Flask route. For now, we'll just mock the update.
+        location.reload();
+    }
+}
+
+function showOptions(id) {
+    alert(`Showing advanced options for item #${id}`);
+}
+
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('preview');
+            preview.src = e.target.result;
+            preview.classList.remove('hidden');
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

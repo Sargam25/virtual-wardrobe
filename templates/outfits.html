@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Explore Outfits{% endblock %}
+{% block content %}
+<div class="space-y-12">
+    <div>
+        <h1 class="text-4xl font-bold">Curated <span class="text-indigo-600">Looks</span></h1>
+        <p class="text-slate-500 mt-2">Rule-based combinations from your closet.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+        {% for set in generated %}
+        <div class="glass p-8 rounded-[3rem] space-y-6 group hover:translate-y-[-10px] transition-transform shadow-xl">
+            <div class="flex justify-center items-center gap-4 bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem]">
+                <img src="{{ set.top.image_url }}" class="h-40 object-contain group-hover:scale-105 transition-transform">
+                <i class="fas fa-plus text-slate-300"></i>
+                <img src="{{ set.bottom.image_url }}" class="h-40 object-contain group-hover:scale-105 transition-transform">
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-1">{{ set.name }}</h3>
+                <p class="text-sm text-slate-400">Perfect for {{ set.top.style or "Casual" }} occasions</p>
+            </div>
+            <div class="flex gap-3">
+                <button class="flex-1 premium-gradient text-white py-3 rounded-xl font-bold shadow-md hover:opacity-90">Wear Today</button>
+                <button onclick="addToPlanner('{{ set.name }}')" class="px-4 py-3 glass rounded-xl hover:bg-white dark:hover:bg-slate-800"><i class="far fa-calendar"></i></button>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if not generated %}
+        <div class="col-span-full py-24 text-center glass rounded-[3rem]">
+            <p class="text-slate-400">Need at least one top and one bottom to generate outfits.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function addToPlanner(outfitName) {
+    const dateStr = new Date().toISOString().split('T')[0];
+    fetch('/planner/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: outfitName, date: dateStr })
+    }).then(res => res.json()).then(data => {
+        alert(outfitName + ' added to planner for today!');
+    });
+}
+</script>
+{% endblock %}
